@@ -3,48 +3,96 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="session" content="SESSION_VALUE"><meta name="color-scheme" content="dark">
-<title>Scene Desk · Frame review</title><link rel="stylesheet" href="style.css">
+<title>Scene Desk · Multimodal studio</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><strong><i>◧</i> Scene Desk</strong><span>FRAME REVIEW</span>
-<button id="open">Open video</button><button id="export">Export notes ↓</button>
-<input id="file" type="file" accept="video/*" hidden></header>
+<header><strong><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M3 12V4h9m8 0h9v8M3 20v8h9m8 0h9v-8"/><path d="m12 9 11 7-11 7Z" fill="currentColor"/></svg>Scene Desk</strong>
+<span class="local">Local session</span>
+<nav><button id="manage">Connections <span id="nProfiles"></span></button><button id="open" class="bright">＋ Import media</button></nav>
+<input id="file" type="file" accept="video/*,image/png,image/jpeg,image/webp" multiple hidden></header>
 <main>
 <section class="left">
-<div class="row"><h1>Frame monitor</h1><samp id="clock">STILL · 0000</samp></div>
-<div id="monitor"><video id="video" controls playsinline muted hidden></video><canvas width="960" height="540" id="still"></canvas></div>
-<div class="row"><span id="name">Built-in light study</span><button id="capture">Pin frame &nbsp; ＋</button></div>
-<div class="row rule"><h2>Selection</h2><samp id="count"></samp></div>
+<div class="row"><h1>Monitor</h1><samp id="clock"></samp></div>
+<div id="monitor"><video id="video" controls playsinline muted hidden></video><canvas width="960" height="540" id="still"></canvas><img id="picture" alt="Pinned frame" hidden></div>
+<div class="row tools"><span id="name">Light studies</span><button id="back" hidden>Return to clip</button><button id="capture">Pin frame ＋</button></div>
+<div class="row rule"><h2>Frame tray <small id="count"></small></h2><button class="flat" id="remove">Remove frame</button></div>
 <div id="shots"></div>
-<div class="row rule"><h2>Run log</h2><button id="clear">Clear log</button></div>
-<div id="history" aria-live="polite">Runs stay in this tab until exported.</div>
+<div class="row rule"><h2>Video jobs <small id="nJobs"></small></h2><button class="flat" id="refresh">Refresh list</button></div>
+<div id="queue"></div>
+<div class="row rule"><h2>Run log</h2><div><button class="flat" id="clear">Clear</button> <button id="export">Export notes ↓</button></div></div>
+<div id="history" aria-live="polite"></div>
 </section>
 <aside>
-<div class="tabs" role="group" aria-label="Connection"><button id="mcp" aria-pressed="true">MCP tools</button><button id="model" aria-pressed="false">Vision model</button></div>
+<div class="tabs" role="group" aria-label="Workspace">
+<button id="mcp" aria-pressed="true">MCP tools</button><button id="model" aria-pressed="false">Analyze</button><button id="generate" aria-pressed="false">Generate</button></div>
+<div class="row"><h2 id="group">Tool server</h2><button id="add" class="flat">＋ Add connection</button></div>
+<select id="profile" aria-label="Active connection"></select>
+<div class="row" id="where"><samp id="destination"></samp><button id="connect">Connect</button><button id="disconnect" hidden>Stop</button></div>
+<div id="empty" hidden><p id="emptyhint"></p><button id="setup">Set up a connection →</button></div>
 <div id="tools">
-<div class="row"><h2>Tool server</h2><button id="connect">Connect</button></div>
-<p id="server">Local stdio · Connect to list tools.</p>
 <div id="catalog" hidden>
-<label>Tool<select id="tool"></select></label>
-<p id="description"></p>
+<label id="searchLabel" hidden>Find a tool<input type="search" id="search" placeholder="Filter by name"></label>
+<label>Tool<select id="tool"></select></label><p id="description"></p>
 <details><summary>Input schema</summary><pre id="schema"></pre></details>
-<label>Arguments · JSON<textarea id="args" rows="4" spellcheck="false"></textarea></label>
-<p>Only the JSON above goes to this tool. Review custom tools for side effects.</p>
-</div></div>
-<div id="vision" hidden>
-<h2>Model destination</h2>
-<p id="destination"></p>
-<label>Instruction<textarea id="prompt" rows="4">Describe this frame for a viewer who cannot see the screen. Mention visible details and avoid guessing.</textarea></label>
-<button id="insert" disabled>Append tool result to prompt</button>
-<p>Model requests include one pinned JPEG and this prompt. Check the destination and content first. Your provider may charge for a request.</p>
+<div id="fields"></div>
+<details id="raw"><summary>Arguments · JSON</summary><textarea id="args" rows="5" aria-label="JSON arguments" spellcheck="false"></textarea></details>
+</div><p id="server"></p></div>
+<div id="creative" hidden>
+<label id="compareLabel" hidden>Compare with a second model<select id="compare"></select></label>
+<label>Input<select id="mode"></select></label>
+<label id="cliplabel" hidden>Local audio / video · up to 12 MiB<input id="clip" type="file" accept="audio/*,video/mp4,video/webm,video/quicktime"></label>
+<label id="promptbox">Prompt<textarea id="prompt" rows="4" placeholder="Describe the output you want."></textarea></label>
+<button id="insert" class="flat" disabled>＋ Insert latest tool note</button>
+<details id="advanced"><summary>Model parameters · JSON</summary><textarea id="params" rows="4" aria-label="Model parameters" spellcheck="false">{}</textarea></details>
 </div>
 <div class="row rule"><h2>Request preview</h2><samp id="payload"></samp></div>
-<div class="confirm"><img id="thumb" alt="Selected frame"><p id="selection"></p></div>
-<label class="agree"><input id="agree" type="checkbox">I reviewed this request</label>
-<button id="run" disabled>Call selected tool</button>
+<div id="thumbs"></div><p id="selection"></p><div id="compareNote" hidden></div>
+<label class="agree" id="secondAgree" hidden><input type="checkbox" id="secondConsent">Confirm the additional model call</label>
+<label class="agree"><input id="agree" type="checkbox">I reviewed the destination and inputs</label>
+<button id="run" class="bright" disabled>Call selected tool</button>
 <p id="status" role="status"></p>
 </aside>
 </main>
-<footer>Local session · Video stays in the browser · Only explicitly submitted payloads leave the page</footer>
-<script src="desk.js"></script>
+<footer>Scene Desk &nbsp; / &nbsp; 0.2 &nbsp; · &nbsp; Imported files stay local until you choose a payload and approve a request.</footer>
+<dialog id="connections">
+<div class="row title"><h2>Connections</h2><button id="close" aria-label="Close connections">✕</button></div>
+<div class="manager">
+<section><button id="new">＋ New connection</button><div id="saved"></div>
+<div class="bottom"><button id="loadConfig">Import</button><button id="saveConfig">Export</button></div>
+<input id="configFile" type="file" accept=".json" hidden>
+<p>Session profiles only. Keys and launch commands are excluded. Inspect advanced fields before sharing.</p>
+</section>
+<form id="profileForm" autocomplete="off">
+<div class="row"><h2 id="editTitle">Add a connection</h2><button type="button" id="delete" hidden>Remove</button></div>
+<label>Protocol<select id="kind"></select></label>
+<label>Connection name<input id="alias" required maxlength="72" placeholder="My studio"></label>
+<div id="stdioHelp" hidden><p>Run local commands from a trusted launch file. The browser cannot execute commands from imported JSON.</p><pre>{
+  "mcpServers": {
+    "My tool": {
+      "command": "node",
+      "args": ["my-tool.js"]
+    }
+  }
+}</pre><p>Save as desk.local.json, then start with <code>node server.js desk.local.json</code>.</p></div>
+<div id="remote">
+<label>Endpoint<input id="endpoint" required spellcheck="false"></label>
+<label id="idLabel"><span id="idName">Model ID</span><input id="modelId" spellcheck="false" list="modelNames"></label>
+<datalist id="modelNames"></datalist>
+<div class="row" id="authRow"><label>Authorization<select id="auth"><option value="none">None</option><option value="bearer">Bearer</option><option value="key">Key</option><option>x-api-key</option><option>x-goog-api-key</option><option>api-key</option></select></label>
+<label>Key · memory only<input id="secret" type="password" autocomplete="new-password" placeholder="Optional"></label></div>
+<label id="imageLabel">Reference image field<input id="imageField" placeholder="image_url"></label>
+<div id="workflow" hidden>
+<label>ComfyUI API workflow<input id="graphFile" type="file" accept=".json"></label>
+<label>Text input<select id="promptNode"></select></label>
+<label>Upload target<select id="imageNode"></select></label>
+</div>
+<label id="mappingLabel" hidden>Video JSON adapter<textarea id="mapping" rows="7" spellcheck="false"></textarea></label>
+<label id="optionsLabel">Default parameters · JSON<textarea id="defaults" rows="3" spellcheck="false">{}</textarea></label>
+<p id="how"></p>
+<button id="discover" type="button" hidden>List available models</button>
+<button class="bright" id="saveProfile" type="submit">Save connection</button>
+</div>
+</form></div><p id="flash" role="status"></p>
+</dialog>
+<script src="connections.js"></script><script src="desk.js"></script>
 </body></html>

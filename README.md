@@ -1,52 +1,65 @@
 # Scene Desk
 
-**Review a video frame, call an MCP tool and test a vision prompt in one local workspace.** Inspect exactly which arguments, pixels and text you are about to submit. A result can become a note or part of the next prompt. It never triggers another tool automatically.
+**One local workspace for MCP tools, multimodal analysis and video generation.** Pin frames from a clip, run the same prompt against two models, turn either answer into a render, and bring the finished video back into the monitor.
 
-![Scene Desk with three light studies and a local MCP frame calculation](examples/preview.png)
+[中文使用与接入](GUIDE.zh-CN.md) · [Adapter reference](ADAPTERS.md) · [Connection presets](examples/connections.json) · [Launch configuration](examples/launch.json)
 
-## Start locally
+![Three frames compared across two local model fixtures](examples/compare.png)
 
-Use Node.js 22+ and a modern browser. No runtime packages or API keys are needed for the built-in tools.
+## Start
+
+Use Node.js 22+ and a modern browser. Run from the repository directory.
 
 ```sh
-node server.js
+npm ci --omit=dev --ignore-scripts
+npm start
 ```
 
-Open the printed loopback URL. Press Ctrl+C in the terminal when done.
+Open the printed loopback address. On macOS, `Start-Scene-Desk.command` installs runtime dependencies on first launch, opens a local tab and loads `desk.local.json` if present. Use only trusted launch files. Keep the terminal open. Press Ctrl+C to stop.
 
-1. Click **Connect** to start the included [stdio tool server](examples/frame-tools.js). Select **Study 02**, inspect the JSON, check the review box and call `frame_mark`. At 1,000 ms and 24 fps the note reads frame 24.
-2. Open a local video, seek and **Pin frame**. The browser samples a JPEG at up to 960 pixels on its longest side. Up to 12 frames stay in memory. The small thumbnail is the selected frame even while the player moves.
-3. Choose `luma_note` to review mean brightness. The default server gets a single numeric value. For `frame_mark`, set the intended frame rate manually. The browser time is an estimate, especially for variable frame rate media.
-4. If a model is configured, switch to **Vision model**. Write a prompt or manually append the most recent tool result for this frame. Review it as untrusted text. Confirm to send the selected JPEG and prompt once.
-5. **Export notes** saves timestamps, tool or model names, result text and elapsed time. Results may contain private information. Review before sharing. Export before opening another clip, clearing the log or closing the tab.
+## A first session without keys
 
-## Connect your own services
+1. In **MCP tools**, connect the bundled Frame tools server. Select Study 02, inspect the fields for `frame_mark` and approve. A constant 24 fps gives frame 24 at 1,000 ms.
+2. Import images or a local video. Pause and pin frames. The monitor can show live playback or an individual pin. **Return to clip** resumes working from the source.
+3. In **Generate**, choose **Local reel** in a WebM-capable browser. Export a silent cut sequence of up to eight pins, about one second each. This browser-only proof uses no AI or API credits.
 
-Copy [the sample configuration](examples/config.json) into `desk.local.json`, edit it, and start `node server.js desk.local.json` from the repository root. The sample points to a hypothetical local model. No weights or inference engine are included.
+## Connect a real workflow
 
-- `mcp.command` and `mcp.args` specify a trusted local program. The program starts when you press Connect. It runs with your OS permissions, **without a sandbox**. Use configurations and tools you trust. The child receives PATH and variables explicitly listed in `passEnv`. The dedicated model key is excluded. Omit `mcp` to use the included server.
-- `model.url` is the full Chat Completions endpoint and `model.id` is the deployment name. Supply the optional bearer credential through the server environment variable `SCENE_MODEL_KEY`. The model and endpoint must support [image input](https://developers.openai.com/api/docs/guides/images-vision?api-mode=chat). Use HTTPS for remote services. Verify the destination before setting a key. Calls may be billed. Omit `model` to disable this path.
-- Only run this desk on a trusted machine. It binds to an ephemeral port on 127.0.0.1. The browser cannot specify shell commands or model URLs. Origin and session checks protect against accidental cross-site submission. Other local processes share your trust boundary. Do not publish the local service through a proxy.
-- A custom MCP tool may use the network or change external state. The editor sends the JSON you approve. There is no auto-retry. After an uncertain failure, inspect the external operation before resubmitting.
+Open **Connections**. Select a protocol, give the connection a unique name, confirm the full endpoint and add the appropriate key. Model listing works on compatible standard routes. A listed ID can still lack image or video support. Each service has independent credentials and default parameters.
 
-## Boundaries
+| Workspace | Adapters | What you can do |
+| --- | --- | --- |
+| MCP tools | stdio, Streamable HTTP, legacy SSE | Connect multiple servers, browse schemas, edit fields or JSON, reuse text and pin tool images |
+| Analyze | Chat Completions, Responses, Claude Messages, Gemini, Ollama | Send text, one JPEG or up to eight ordered pins. Gemini also accepts an explicit local audio or video file up to 12 MiB |
+| Generate | fal Queue, Replicate Predictions, Wan on DashScope, ComfyUI, configurable JSON | Submit text or a reference image, monitor asynchronous jobs, request cancellation where available and retrieve outputs |
 
-The client implements a subset of [MCP lifecycle negotiation](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). It supports one server, one request at a time, up to eight list pages and 128 tools, text or structured results, and a 15-second MCP request deadline. Reconnect to refresh discovery. Input schemas are shown for inspection. The server owns validation. Remote MCP transports, sampling and resources are outside this release.
+**Compare.** Add two analysis profiles, choose one as primary and select a second. Verify both settings and confirm both calls. The same prompt and media go to each endpoint. Each receives its own parameters. The run log keeps separate timings, text and errors. Either answer can become a video prompt. Native clip input is single-model only.
 
-Vision calls use one non-streaming chat request with a 45-second deadline. The app samples the current video locally. It does not upload the source file or send continuous video. It cannot infer timing across unselected frames. Browser codec support varies.
+**Render.** Choose the correct endpoint for text or image conditioning. Match parameter names and types to the selected model. For ComfyUI, import a trusted API workflow, choose the positive text input and optionally a LoadImage node. See the [protocol-specific recipes](ADAPTERS.md).
+
+![Image-conditioned video job using a local API fixture](examples/generate.png)
+
+**Review.** The queue polls every five seconds for new jobs while this tab is visible. A refresh restores receipts and pauses automatic polling. Choose **Check now** or **Auto-check** to resume. A cancel request may reach the provider too late. Always verify its final state. Signed URLs expire. Save outputs before they do. If a remote server blocks browser downloads, open the result directly, save locally and import it.
+
+## What stays local
+
+- The browser keeps frames, prompts and responses in tab memory. Export notes before closing. Notes include result text, timing, connection names and frame labels, which can contain file names. They exclude images and prompts as dedicated fields. A tool may echo inputs.
+- Session keys are held by the loopback service until replaced, removed or stopped. Exported session profiles omit keys and commands. Parameters, endpoints, workflow graphs and source text inside them may still be sensitive. Review before sharing.
+- Only the job receipt journal survives a restart by default. Use a matching profile to resume. The journal excludes prompts, raw media, key fields and temporary output URLs. It contains profile names, endpoint paths, model IDs and provider job IDs. Keep `.local/` private. Run one service per checkout.
+- The server listens on 127.0.0.1. Do not expose it via a public proxy. Local processes, configured commands and workflow nodes are inside your trust boundary. A configured tool can make external changes. Review tool parameters and untrusted results before reuse.
+- Connecting, listing models and checking jobs make network requests to selected providers. Generation and analysis may incur charges. Only send media you are authorized to share.
 
 ## Verify
 
 ```sh
-node --test
-npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1 @modelcontextprotocol/sdk@1.32.3 zod@3.25.76
-node tools/check-sdk.cjs
+npm ci --ignore-scripts
+npm test
 npx playwright install --only-shell chromium
-node tools/check-browser.cjs
+npm run test:browser
 ```
 
-The SDK check launches a separate MCP server using the official JavaScript SDK and checks listing, valid invocation and input rejection. The browser test uses a local HTTP model fixture and generates a short silent video in memory. It checks frame capture, explicit approval, isolation of frame-specific prompts and JSON export. It does not measure model quality. Set `ALL_ENGINES=1` after installing Firefox and WebKit too for additional browser coverage.
+With WebKit and Firefox installed as well, set `ALL_ENGINES=1` to run both browser suites on all three engines. The checks include local servers built with the official MCP SDK, a browser-created video, parameter mapping, cancellation, duplicate submissions, an interrupted session, comparison, reload and download. Model and GPU APIs use local fixtures. Screenshots show those fixtures. Tests do not establish live provider availability or generation quality.
 
-## 中文速用
+## Design references
 
-安装 Node.js 22 以上版本，在项目目录运行 `node server.js`，打开终端显示的本机地址。点击 Connect 使用自带 MCP 工具，打开本地视频、定位、固定帧，再查看并确认工具参数。使用自定义模型时先配置可信的视觉接口。模型只接收选中的单帧和确认过的提示词。运行日志会包含返回正文，换片前请保存，需要对外分享时请先审阅。
+[MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) informed named connections and explicit tool inspection. [ComfyUI](https://docs.comfy.org/interface/overview) informed queue visibility and returning outputs to the workspace. The [AI SDK provider registry](https://ai-sdk.dev/docs/ai-sdk-core/provider-management) informed separating a profile’s name from its protocol and model ID. The implementation and example artwork are original.

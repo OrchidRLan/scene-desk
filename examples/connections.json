@@ -1,0 +1,43 @@
+{
+  "profiles": [
+    {
+      "name": "Local Ollama",
+      "kind": "ollama",
+      "url": "http://127.0.0.1:11434/api/chat",
+      "id": "replace-with-installed-model",
+      "auth": "none"
+    },
+    {
+      "name": "Local gateway",
+      "kind": "chat",
+      "url": "http://127.0.0.1:8000/v1/chat/completions",
+      "id": "replace-with-model",
+      "auth": "none"
+    },
+    {
+      "name": "Custom movie",
+      "kind": "custom",
+      "url": "http://127.0.0.1:8800/renders",
+      "id": "local-movie",
+      "auth": "none",
+      "params": {
+        "duration": 4
+      },
+      "mapping": {
+        "body": {
+          "model": "$model",
+          "text": "$prompt",
+          "first_frame": "$image",
+          "options": "$params"
+        },
+        "poll": "/renders/{id}",
+        "id": "task.id",
+        "state": "task.state",
+        "output": "task.mp4",
+        "states": {
+          "ready": "succeeded"
+        }
+      }
+    }
+  ]
+}

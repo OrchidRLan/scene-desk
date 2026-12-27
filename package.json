@@ -1,0 +1,14 @@
+{
+  "name": "scene-desk",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local multimodal workspace for MCP tools, frame analysis and video jobs",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test && node tools/check-sdk.cjs",
+    "test:browser": "node tools/check-browser.cjs && node tools/check-workspace.cjs"
+  },
+  "dependencies": {"@modelcontextprotocol/sdk": "1.32.3", "zod": "3.25.76"},
+  "devDependencies": {"playwright": "1.62.1"}
+}

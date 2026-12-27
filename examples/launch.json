@@ -1,0 +1,56 @@
+{
+  "mcpServers": {
+    "Second local tool": {
+      "command": "node",
+      "args": [
+        "examples/frame-tools.js"
+      ]
+    },
+    "Remote tools": {
+      "type": "http",
+      "url": "https://example.invalid/mcp",
+      "keyEnv": "STUDIO_MCP_TOKEN"
+    }
+  },
+  "profiles": [
+    {
+      "name": "Studio vision",
+      "kind": "chat",
+      "url": "https://api.openai.com/v1/chat/completions",
+      "id": "replace-with-a-vision-model",
+      "keyEnv": "STUDIO_VISION_KEY"
+    },
+    {
+      "name": "Clip analysis",
+      "kind": "gemini",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+      "id": "replace-with-model",
+      "keyEnv": "STUDIO_GEMINI_KEY"
+    },
+    {
+      "name": "Queue image to video",
+      "kind": "fal",
+      "url": "https://queue.fal.run/fal-ai/kling-video/v2.6/pro/image-to-video",
+      "imageField": "start_image_url",
+      "keyEnv": "STUDIO_FAL_KEY"
+    },
+    {
+      "name": "Versioned prediction",
+      "kind": "replicate",
+      "url": "https://api.replicate.com/v1/predictions",
+      "id": "replace-with-version",
+      "imageField": "image",
+      "keyEnv": "STUDIO_REPLICATE_KEY"
+    },
+    {
+      "name": "Wan text to video",
+      "kind": "wan",
+      "url": "https://workspace.example.invalid/api/v1/services/aigc/video-generation/video-synthesis",
+      "id": "replace-with-model",
+      "params": {
+        "resolution": "720P"
+      },
+      "keyEnv": "STUDIO_WAN_KEY"
+    }
+  ]
+}

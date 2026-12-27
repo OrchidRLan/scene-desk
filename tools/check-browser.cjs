@@ -82,8 +82,11 @@ async function run(engine){
       await p.waitForFunction(()=>document.querySelector('#shots').children.length===2);
       await p.selectOption('#tool','luma_note');
       await p.check('#agree'); await p.click('#run');
-      await p.waitForSelector('#history article');
-      assert.match(await p.textContent('#history'),/Mean luma/);
+      await p.waitForFunction(()=>document.querySelectorAll('#history article').length===3);
+      const recent=await p.locator('#history article').first().textContent();
+      assert.match(recent,/00:00.200.*luma_note/);
+      assert.match(recent,/Mean luma/);
+      assert.match(await p.textContent('#history'),/frame 24/);
       assert.equal(requests.length,1);
     }
     for(const width of [320,390,880,1300]){

@@ -12,8 +12,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
-      - run: node --test
-      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1 @modelcontextprotocol/sdk@1.32.3 zod@3.25.76
-      - run: node tools/check-sdk.cjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: node tools/check-browser.cjs
+      - run: npm run test:browser
