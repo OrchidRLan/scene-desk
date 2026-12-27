@@ -1,0 +1,4 @@
+{
+  "mcp": {"command":"node","args":["examples/frame-tools.js"],"passEnv":[]},
+  "model": {"id":"local-vision","url":"http://127.0.0.1:8000/v1/chat/completions"}
+}

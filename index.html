@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="session" content="SESSION_VALUE"><meta name="color-scheme" content="dark">
+<title>Scene Desk · Frame review</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong><i>◧</i> Scene Desk</strong><span>FRAME REVIEW</span>
+<button id="open">Open video</button><button id="export">Export notes ↓</button>
+<input id="file" type="file" accept="video/*" hidden></header>
+<main>
+<section class="left">
+<div class="row"><h1>Frame monitor</h1><samp id="clock">STILL · 0000</samp></div>
+<div id="monitor"><video id="video" controls playsinline muted hidden></video><canvas width="960" height="540" id="still"></canvas></div>
+<div class="row"><span id="name">Built-in light study</span><button id="capture">Pin frame &nbsp; ＋</button></div>
+<div class="row rule"><h2>Selection</h2><samp id="count"></samp></div>
+<div id="shots"></div>
+<div class="row rule"><h2>Run log</h2><button id="clear">Clear log</button></div>
+<div id="history" aria-live="polite">Runs stay in this tab until exported.</div>
+</section>
+<aside>
+<div class="tabs" role="group" aria-label="Connection"><button id="mcp" aria-pressed="true">MCP tools</button><button id="model" aria-pressed="false">Vision model</button></div>
+<div id="tools">
+<div class="row"><h2>Tool server</h2><button id="connect">Connect</button></div>
+<p id="server">Local stdio · Connect to list tools.</p>
+<div id="catalog" hidden>
+<label>Tool<select id="tool"></select></label>
+<p id="description"></p>
+<details><summary>Input schema</summary><pre id="schema"></pre></details>
+<label>Arguments · JSON<textarea id="args" rows="4" spellcheck="false"></textarea></label>
+<p>Only the JSON above goes to this tool. Review custom tools for side effects.</p>
+</div></div>
+<div id="vision" hidden>
+<h2>Model destination</h2>
+<p id="destination"></p>
+<label>Instruction<textarea id="prompt" rows="4">Describe this frame for a viewer who cannot see the screen. Mention visible details and avoid guessing.</textarea></label>
+<button id="insert" disabled>Append tool result to prompt</button>
+<p>Model requests include one pinned JPEG and this prompt. Check the destination and content first. Your provider may charge for a request.</p>
+</div>
+<div class="row rule"><h2>Request preview</h2><samp id="payload"></samp></div>
+<div class="confirm"><img id="thumb" alt="Selected frame"><p id="selection"></p></div>
+<label class="agree"><input id="agree" type="checkbox">I reviewed this request</label>
+<button id="run" disabled>Call selected tool</button>
+<p id="status" role="status"></p>
+</aside>
+</main>
+<footer>Local session · Video stays in the browser · Only explicitly submitted payloads leave the page</footer>
+<script src="desk.js"></script>
+</body></html>
